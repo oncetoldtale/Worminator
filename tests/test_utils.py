@@ -1,8 +1,8 @@
 import unittest
 
+from modules.utils import get_twitch_user_id
 from tests.support.dependency_stubs import install_test_environment
 from tests.support.fakes import FakeTwitch, FakeTwitchUser
-from utils import get_twitch_user_id
 
 install_test_environment()
 

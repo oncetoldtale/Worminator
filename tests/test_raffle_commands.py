@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-import raffle as raffle_module
-from raffle import Raffle
+from modules.raffle import raffle as raffle_module
+from modules.raffle.raffle import Raffle
 from tests.support.dependency_stubs import install_test_environment
 from tests.support.fakes import FakeBot, FakeCommand, FakeTask
 
@@ -54,7 +54,7 @@ class RaffleCommandTests(unittest.IsolatedAsyncioTestCase):
         command = FakeCommand(parameter="missing_user 5")
         commands = raffle_module.make_commands(bot)
 
-        with patch("raffle.get_twitch_user_id", new=AsyncMock(return_value=None)):
+        with patch("modules.raffle.raffle.get_twitch_user_id", new=AsyncMock(return_value=None)):
             await commands["addticket"](command)
 
         self.assertEqual(command.replies, ["Could not find Twitch user: missing_user"])
@@ -77,7 +77,7 @@ class RaffleCommandTests(unittest.IsolatedAsyncioTestCase):
         command = FakeCommand(user_id=7, name="viewer")
         commands = raffle_module.make_commands(bot)
 
-        with patch("raffle.get_twitch_user_id", new=AsyncMock(return_value=None)):
+        with patch("modules.raffle.raffle.get_twitch_user_id", new=AsyncMock(return_value=None)):
             await commands["mytickets"](command)
 
         self.assertEqual(command.replies, ["Could not resolve your Twitch account."])
@@ -139,7 +139,7 @@ class RaffleCommandTests(unittest.IsolatedAsyncioTestCase):
         command = FakeCommand(parameter="alice 5")
         commands = raffle_module.make_commands(bot)
 
-        with patch("raffle.get_twitch_user_id", new=AsyncMock(return_value=77)):
+        with patch("modules.raffle.raffle.get_twitch_user_id", new=AsyncMock(return_value=77)):
             await commands["addticket"](command)
 
         self.assertEqual(command.replies, ["Added 5 ticket(s) to alice!"])
@@ -153,7 +153,7 @@ class RaffleCommandTests(unittest.IsolatedAsyncioTestCase):
         command = FakeCommand(parameter="alice")
         commands = raffle_module.make_commands(bot)
 
-        with patch("raffle.get_twitch_user_id", new=AsyncMock(return_value=77)):
+        with patch("modules.raffle.raffle.get_twitch_user_id", new=AsyncMock(return_value=77)):
             await commands["addticket"](command)
 
         self.assertEqual(command.replies, ["Added 1 ticket(s) to alice!"])
@@ -172,7 +172,7 @@ class RaffleCommandTests(unittest.IsolatedAsyncioTestCase):
             return 4
 
         bot.queue_db = queue_db
-        with patch("raffle.get_twitch_user_id", new=AsyncMock(return_value=7)):
+        with patch("modules.raffle.raffle.get_twitch_user_id", new=AsyncMock(return_value=7)):
             await commands["mytickets"](command)
 
         self.assertEqual(command.replies, ["viewer, you have 4 ticket(s)."])

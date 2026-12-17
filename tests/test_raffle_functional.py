@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-import raffle as raffle_module
-from raffle import Raffle
+from modules.raffle import raffle as raffle_module
+from modules.raffle.raffle import Raffle
 from tests.support.dependency_stubs import install_test_environment
 from tests.support.fakes import FakeBot, MessageRecorder
 

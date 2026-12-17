@@ -41,7 +41,7 @@ uv sync
 Start worminator:
 
 ```bash
-uv run main.py
+uv run python -m core.main
 ```
 
 ## Configuration<a id="configuration"></a>

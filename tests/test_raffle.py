@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-import raffle as raffle_module
-from raffle import Raffle
+from modules.raffle import raffle as raffle_module
+from modules.raffle.raffle import Raffle
 from tests.support.dependency_stubs import install_test_environment
 from tests.support.fakes import FakeBot, FakeTask, MessageRecorder
 
@@ -38,7 +38,7 @@ class RaffleTests(unittest.IsolatedAsyncioTestCase):
 
         with (
             patch.object(raffle, "_run_timer", new=fake_timer),
-            patch("raffle.asyncio.create_task", return_value=new_task),
+            patch("modules.raffle.raffle.asyncio.create_task", return_value=new_task),
         ):
             raffle.extend(30)
 
@@ -60,7 +60,7 @@ class RaffleTests(unittest.IsolatedAsyncioTestCase):
 
         with (
             patch.object(raffle, "_run_timer", new=fake_timer),
-            patch("raffle.asyncio.create_task", return_value=new_task),
+            patch("modules.raffle.raffle.asyncio.create_task", return_value=new_task),
         ):
             await raffle.start(messages, pool)
 
@@ -82,7 +82,7 @@ class RaffleTests(unittest.IsolatedAsyncioTestCase):
         raffle.open = True
         messages = MessageRecorder()
 
-        with patch("raffle.asyncio.create_task") as create_task:
+        with patch("modules.raffle.raffle.asyncio.create_task") as create_task:
             await raffle.start(messages, object())
 
         create_task.assert_not_called()
@@ -208,8 +208,8 @@ class RaffleTests(unittest.IsolatedAsyncioTestCase):
         pool = object()
 
         with (
-            patch("raffle.postgres.get_all_tickets", new=AsyncMock(return_value={1: 5, 2: 1})),
-            patch("raffle.random.choices", return_value=[(1, "alice")]) as choices,
+            patch("modules.raffle.raffle.postgres.get_all_tickets", new=AsyncMock(return_value={1: 5, 2: 1})),
+            patch("modules.raffle.raffle.random.choices", return_value=[(1, "alice")]) as choices,
         ):
             winner = await raffle.draw(pool)
 

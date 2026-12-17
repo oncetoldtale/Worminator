@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-import postgres
+from config import config
+from modules.database import postgres
 from tests.support.db_fakes import FakeConnection, FakePool
 from tests.support.dependency_stubs import install_test_environment
 
@@ -12,16 +13,18 @@ class PostgresTests(unittest.IsolatedAsyncioTestCase):
     async def test_CreatePool_WhenCalled_ShouldCreateAsyncpgPoolWithConfiguredSettings(self):
         pool = object()
 
-        with patch("postgres.asyncpg.create_pool", new=AsyncMock(return_value=pool), create=True) as create_pool:
+        with patch(
+            "modules.database.postgres.asyncpg.create_pool", new=AsyncMock(return_value=pool), create=True
+        ) as create_pool:
             result = await postgres.create_pool()
 
         self.assertIs(result, pool)
         create_pool.assert_awaited_once_with(
-            user=postgres.DB_USER,
-            password=postgres.DB_PASSWORD,
-            database=postgres.DB_DATABASE,
-            host=postgres.DB_HOST,
-            port=postgres.DB_PORT,
+            user=config.DB_USER,
+            password=config.DB_PASSWORD,
+            database=config.DB_DATABASE,
+            host=config.DB_HOST,
+            port=config.DB_PORT,
             min_size=1,
             max_size=10,
             command_timeout=10,
