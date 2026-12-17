@@ -2,8 +2,8 @@ import asyncio
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-import main as main_module
-from main import Worminator
+from core import main as main_module
+from core.main import Worminator
 from tests.support.dependency_stubs import install_test_environment
 from tests.support.fakes import (
     FakeChatClient,
@@ -34,10 +34,10 @@ class WorminatorTests(unittest.IsolatedAsyncioTestCase):
         authenticator = FakeUserAuthenticator(twitch, ["scope"])
 
         with (
-            patch("main.Twitch", new=AsyncMock(return_value=twitch)) as twitch_factory,
-            patch("main.UserAuthenticator", return_value=authenticator) as authenticator_factory,
-            patch("main.Chat", new=AsyncMock(return_value=chat)) as chat_factory,
-            patch("main.raffle.make_commands", return_value={"enter": command_handler}) as make_commands,
+            patch("core.main.Twitch", new=AsyncMock(return_value=twitch)) as twitch_factory,
+            patch("core.main.UserAuthenticator", return_value=authenticator) as authenticator_factory,
+            patch("core.main.Chat", new=AsyncMock(return_value=chat)) as chat_factory,
+            patch("core.main.make_commands", return_value={"enter": command_handler}) as make_commands,
             patch("builtins.input", return_value=""),
         ):
             await bot.start()
@@ -65,9 +65,9 @@ class WorminatorTests(unittest.IsolatedAsyncioTestCase):
             return task
 
         with (
-            patch("main.TARGET_CHANNEL", "test_channel"),
-            patch("main.create_pool", new=AsyncMock(return_value=pool)) as create_pool,
-            patch("main.asyncio.create_task", side_effect=fake_create_task) as create_task,
+            patch("config.config.TARGET_CHANNEL", "test_channel"),
+            patch("core.main.create_pool", new=AsyncMock(return_value=pool)) as create_pool,
+            patch("core.main.asyncio.create_task", side_effect=fake_create_task) as create_task,
         ):
             await bot.on_ready(ready_event)
 
@@ -86,9 +86,9 @@ class WorminatorTests(unittest.IsolatedAsyncioTestCase):
         bot.db_worker_task = task
 
         with (
-            patch("main.TARGET_CHANNEL", "test_channel"),
-            patch("main.create_pool", new=AsyncMock()) as create_pool,
-            patch("main.asyncio.create_task") as create_task,
+            patch("config.config.TARGET_CHANNEL", "test_channel"),
+            patch("core.main.create_pool", new=AsyncMock()) as create_pool,
+            patch("core.main.asyncio.create_task") as create_task,
         ):
             await bot.on_ready(ready_event)
 

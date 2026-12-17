@@ -1,25 +1,14 @@
 import asyncio
-import os
 
-from dotenv import load_dotenv
 from twitchAPI.chat import Chat, EventData
 from twitchAPI.oauth import UserAuthenticator
 from twitchAPI.twitch import Twitch
 from twitchAPI.type import AuthScope, ChatEvent
 
-import raffle
-from overlay_ws import OverlayBroadcaster
-from postgres import create_pool
-
-load_dotenv()
-
-APP_ID = os.getenv("TWITCH_APPID")
-APP_SECRET = os.getenv("TWITCH_APPSECRET")
-TARGET_CHANNEL = os.getenv("TARGET_CHANNEL")
-
-obs_ip = os.getenv("OBS_IP")
-obs_port = os.getenv("OBS_PORT")
-obs_password = os.getenv("OBS_PASSWORD")
+from config import config
+from interfaces.overlay import OverlayBroadcaster
+from modules.database import create_pool
+from modules.raffle import make_commands
 
 USER_SCOPE = [AuthScope.CHAT_READ, AuthScope.CHAT_EDIT, AuthScope.CHANNEL_MANAGE_BROADCAST]
 
@@ -59,7 +48,7 @@ class Worminator:
                 self.db_queue.task_done()
 
     async def queue_db(self, func, *args):
-        future = asyncio.get_event_loop().create_future()
+        future = asyncio.get_running_loop().create_future()
         await self.db_queue.put((func, args, future))
         return await future
 
@@ -81,7 +70,7 @@ class Worminator:
             await self.overlay.set_state(state)
 
     async def on_ready(self, ready_event: EventData):
-        await ready_event.chat.join_room(TARGET_CHANNEL)
+        await ready_event.chat.join_room(config.TARGET_CHANNEL)
 
         if not self.pool:
             self.pool = await create_pool()
@@ -89,10 +78,10 @@ class Worminator:
         if not self.db_worker_task:
             self.db_worker_task = asyncio.create_task(self.db_worker())
 
-        print(f"Bot has joined {TARGET_CHANNEL} channel.")
+        print(f"Bot has joined {config.TARGET_CHANNEL} channel.")
 
     async def start(self):
-        self.twitch = await Twitch(APP_ID, APP_SECRET)
+        self.twitch = await Twitch(config.TWITCH_APP_ID, config.TWITCH_APP_SECRET)
         auth = UserAuthenticator(self.twitch, USER_SCOPE)
         token, refresh_token = await auth.authenticate()
         await self.twitch.set_user_authentication(token, USER_SCOPE, refresh_token)
@@ -100,7 +89,7 @@ class Worminator:
         self.chat = await Chat(self.twitch)
         self.chat.register_event(ChatEvent.READY, self.on_ready)
 
-        raffle_commands = raffle.make_commands(self)
+        raffle_commands = make_commands(self)
         for name, handler in raffle_commands.items():
             self.chat.register_command(name, handler)
 

@@ -1,27 +1,16 @@
-import os
-
 import asyncpg
-from dotenv import load_dotenv
 
-load_dotenv()
-
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_DATABASE = os.getenv("DB_DATABASE")
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = int(os.getenv("DB_PORT"))
-
-SUPERADMIN_ID = os.getenv("TWITCHSUPERADMINID")
+from config import config
 
 
 async def create_pool() -> asyncpg.Pool:
-    print(f"[DB] Creating connection pool (host={DB_HOST}, db={DB_DATABASE}, user={DB_USER})...")
+    print(f"[DB] Creating connection pool (host={config.DB_HOST}, db={config.DB_DATABASE}, user={config.DB_USER})...")
     connection_pool = await asyncpg.create_pool(
-        user=DB_USER,
-        password=DB_PASSWORD,
-        database=DB_DATABASE,
-        host=DB_HOST,
-        port=DB_PORT,
+        user=config.DB_USER,
+        password=config.DB_PASSWORD,
+        database=config.DB_DATABASE,
+        host=config.DB_HOST,
+        port=config.DB_PORT,
         min_size=1,
         max_size=10,
         command_timeout=10,

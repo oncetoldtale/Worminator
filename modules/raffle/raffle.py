@@ -1,17 +1,13 @@
 import asyncio
-import os
 import random
 import time
 
 import asyncpg
-from dotenv import load_dotenv
 from twitchAPI.chat import ChatCommand
 
-import postgres
-from utils import get_twitch_user_id
-
-load_dotenv()
-SUPERADMIN_ID = int(os.getenv("TWITCHSUPERADMINID", "0"))
+from config import config
+from modules.database import postgres
+from modules.utils import get_twitch_user_id
 
 
 class Raffle:
@@ -248,11 +244,10 @@ raffle: Raffle | None = None
 
 
 def user_is_superadmin(cmd: ChatCommand) -> bool:
-    return int(cmd.user.id) == SUPERADMIN_ID
+    return int(cmd.user.id) == config.SUPERADMIN_ID
 
 
 def make_commands(bot):
-
     async def new_raffle_command(cmd: ChatCommand):
         global raffle
         if not user_is_superadmin(cmd):
